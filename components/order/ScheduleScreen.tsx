@@ -191,6 +191,7 @@ const WEEK_OPTIONS = [
   { label: "02 Weeks", value: "02" },
   { label: "03 Weeks", value: "03" },
   { label: "04 Weeks", value: "04" },
+  { label: "12 Weeks", value: "12" },
 ];
 
 const DAYS_OF_WEEK = [
