@@ -72,6 +72,27 @@ const parseMax = (value: any): number | null => {
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 
+// Overwrite item prices with the live prices (per kg) fetched from the server
+const applyLivePrices = (
+  items: CartItem[],
+  livePrices: Record<string, any>,
+): CartItem[] =>
+  items.map((item) => {
+    const live = livePrices[String(item.id)];
+    if (!live) return item;
+    return {
+      ...item,
+      name: live.displayName || item.name,
+      price: live.discountedPrice,
+      discountedPrice: live.discountedPrice,
+      normalPrice: live.normalPrice,
+      discount: Math.max(0, live.normalPrice - live.discountedPrice),
+    };
+  });
+
+const getValidIds = (items: { id: any }[]): number[] =>
+  items.map((i) => Number(i.id)).filter((pid) => !isNaN(pid) && pid > 0);
+
 const CratScreen: React.FC<CratScreenProps> = ({ navigation, route }) => {
   const {
     id,
@@ -96,14 +117,17 @@ const CratScreen: React.FC<CratScreenProps> = ({ navigation, route }) => {
     Boolean((route.params as any)?.isWholesale) ||
     String(buyerType || "").toLowerCase() === "wholesale" ||
     from === "ViewCustomerScreen";
-  const effectiveBuyerType = isWholesale ? "Wholesale" : (buyerType || "Retail");
-  const effectiveFrom = customerOriginScreen || from || (isWholesale ? "ViewCustomerScreen" : undefined);
+  const effectiveBuyerType = isWholesale ? "Wholesale" : buyerType || "Retail";
+  const effectiveFrom =
+    customerOriginScreen || from || (isWholesale ? "ViewCustomerScreen" : undefined);
 
   const incomingDeliveryCharge = route.params?.deliveryCharge ?? 0;
   const incomingSelectedAddress = route.params?.selectedAddress ?? null;
 
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const cartItemsRef = useRef<CartItem[]>(cartItems);
+  // Used to ignore out-of-date price responses
+  const priceRequestId = useRef(0);
 
   useEffect(() => {
     cartItemsRef.current = cartItems;
@@ -169,12 +193,8 @@ const CratScreen: React.FC<CratScreenProps> = ({ navigation, route }) => {
               startValue: crop.startValue
                 ? parseFloat(crop.startValue)
                 : undefined,
-              changeby: crop.changeby
-                ? parseFloat(crop.changeby)
-                : undefined,
-              maxQuantity: crop.maxQuantity
-                ? parseMax(crop.maxQuantity)
-                : null,
+              changeby: crop.changeby ? parseFloat(crop.changeby) : undefined,
+              maxQuantity: crop.maxQuantity ? parseMax(crop.maxQuantity) : null,
             };
 
             priceMap[crop.id.toString()] = priceObj;
@@ -198,40 +218,18 @@ const CratScreen: React.FC<CratScreenProps> = ({ navigation, route }) => {
       const targetItems = itemsToRefresh || cartItemsRef.current;
       if (!targetItems || targetItems.length === 0) return;
 
-      const productIds = targetItems
-        .map((item) => Number(item.id))
-        .filter((pid) => !isNaN(pid) && pid > 0);
-
+      const productIds = getValidIds(targetItems);
       if (productIds.length === 0) return;
 
+      const requestId = ++priceRequestId.current;
       const livePrices = await fetchLiveCropPrices(productIds);
+
+      // A newer request started while this one was running, so ignore this result
+      if (requestId !== priceRequestId.current) return;
       if (Object.keys(livePrices).length === 0) return;
 
       setCartItems((prevItems) => {
-        const updated = prevItems.map((item) => {
-          const livePrice =
-            livePrices[item.id.toString()] ||
-            livePrices[String(item.id)];
-
-          if (!livePrice) return item;
-
-          const normalPricePerKg = livePrice.normalPrice;
-          const discountedPricePerKg = livePrice.discountedPrice;
-          const discountPerKg = Math.max(
-            0,
-            normalPricePerKg - discountedPricePerKg,
-          );
-
-          return {
-            ...item,
-            name: livePrice.displayName || item.name,
-            price: discountedPricePerKg,
-            discountedPrice: discountedPricePerKg,
-            normalPrice: normalPricePerKg,
-            discount: discountPerKg,
-          };
-        });
-
+        const updated = applyLivePrices(prevItems, livePrices);
         cartItemsRef.current = updated;
         return updated;
       });
@@ -245,7 +243,7 @@ const CratScreen: React.FC<CratScreenProps> = ({ navigation, route }) => {
         prevItems.map((item) => ({ ...item, selected: false })),
       );
 
-      // Refresh prices on-time whenever screen gains focus
+      // Refresh prices whenever the screen gains focus
       refreshCartItemPrices();
     }, [refreshCartItemPrices]),
   );
@@ -297,7 +295,7 @@ const CratScreen: React.FC<CratScreenProps> = ({ navigation, route }) => {
       if (route.params?.selectedProducts) {
         setIsLoading(true);
         try {
-          const initializedItems = await Promise.all(
+          const initializedItems: CartItem[] = await Promise.all(
             route.params.selectedProducts.map(async (item) => {
               let changebyValue = item.changeby;
               let startValue = item.startValue;
@@ -393,13 +391,25 @@ const CratScreen: React.FC<CratScreenProps> = ({ navigation, route }) => {
                 startValue: changebyNum,
                 minValue: startValueNum,
                 maxValue,
-              };
+              } as CartItem;
             }),
           );
 
-          setCartItems(initializedItems);
-          cartItemsRef.current = initializedItems;
-          refreshCartItemPrices(initializedItems);
+          // Fetch current prices BEFORE showing the cart so old prices never appear
+          const requestId = ++priceRequestId.current;
+          const livePrices = await fetchLiveCropPrices(
+            getValidIds(initializedItems),
+          );
+          // If a newer refresh started meanwhile, it will update prices itself,
+          // but we still need to show the items, so just apply what we have.
+          const finalItems =
+            requestId === priceRequestId.current ||
+            Object.keys(livePrices).length > 0
+              ? applyLivePrices(initializedItems, livePrices)
+              : initializedItems;
+
+          setCartItems(finalItems);
+          cartItemsRef.current = finalItems;
         } catch (error) {
           console.error("Error initializing cart items:", error);
         } finally {
@@ -409,7 +419,7 @@ const CratScreen: React.FC<CratScreenProps> = ({ navigation, route }) => {
     };
 
     initializeCartItems();
-  }, [route.params, fromOrderSummary, refreshCartItemPrices]);
+  }, [route.params, fromOrderSummary, refreshCartItemPrices, fetchLiveCropPrices]);
 
   useEffect(() => {
     const restoreFromReturnedItems = async () => {
@@ -426,7 +436,7 @@ const CratScreen: React.FC<CratScreenProps> = ({ navigation, route }) => {
       try {
         const storedToken = await AsyncStorage.getItem("authToken");
 
-        const rebuiltItems = await Promise.all(
+        const rebuiltItems: CartItem[] = await Promise.all(
           route.params.items.map(async (raw: any) => {
             const unitType = raw.unitType?.toLowerCase() === "g" ? "g" : "kg";
             let qty =
@@ -501,9 +511,13 @@ const CratScreen: React.FC<CratScreenProps> = ({ navigation, route }) => {
           }),
         );
 
-        setCartItems(rebuiltItems);
-        cartItemsRef.current = rebuiltItems;
-        refreshCartItemPrices(rebuiltItems);
+        // Fetch current prices BEFORE showing the cart so old prices never appear
+        ++priceRequestId.current;
+        const livePrices = await fetchLiveCropPrices(getValidIds(rebuiltItems));
+        const finalItems = applyLivePrices(rebuiltItems, livePrices);
+
+        setCartItems(finalItems);
+        cartItemsRef.current = finalItems;
       } catch (error) {
         console.error("Error restoring cart items:", error);
       } finally {
@@ -512,7 +526,12 @@ const CratScreen: React.FC<CratScreenProps> = ({ navigation, route }) => {
     };
 
     restoreFromReturnedItems();
-  }, [route.params?.items, route.params?.selectedProducts, refreshCartItemPrices]);
+  }, [
+    route.params?.items,
+    route.params?.selectedProducts,
+    refreshCartItemPrices,
+    fetchLiveCropPrices,
+  ]);
 
   useEffect(() => {
     const hasSelectedItems = cartItems.some((item) => item.selected);
@@ -698,10 +717,18 @@ const CratScreen: React.FC<CratScreenProps> = ({ navigation, route }) => {
         buyerType: effectiveBuyerType,
         from: customerOriginScreen || effectiveFrom,
         customerOriginScreen,
-        scheduleType: (route.params as any)?.scheduleType || (route.params as any)?.sheduleType,
-        sheduleType: (route.params as any)?.sheduleType || (route.params as any)?.scheduleType,
-        selectedDays: (route.params as any)?.selectedDays || (route.params as any)?.recurringDays,
-        recurringDays: (route.params as any)?.recurringDays || (route.params as any)?.selectedDays,
+        scheduleType:
+          (route.params as any)?.scheduleType ||
+          (route.params as any)?.sheduleType,
+        sheduleType:
+          (route.params as any)?.sheduleType ||
+          (route.params as any)?.scheduleType,
+        selectedDays:
+          (route.params as any)?.selectedDays ||
+          (route.params as any)?.recurringDays,
+        recurringDays:
+          (route.params as any)?.recurringDays ||
+          (route.params as any)?.selectedDays,
         validityWeeks: (route.params as any)?.validityWeeks,
         validityPeriod: (route.params as any)?.validityPeriod,
         calculatedOrders: (route.params as any)?.calculatedOrders,
