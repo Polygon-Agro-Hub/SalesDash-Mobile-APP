@@ -148,6 +148,7 @@ export type RootStackParamList = {
     selectedPackageproductPrice: string;
     selectedPackagepackingFee: string;
     selectedPackageserviceFee: string;
+    selectedPackageFee: string;
     selectedPackageDescription: string;
     selectedPackageportion: number;
     selectedPackageperiod: number;
