@@ -69,6 +69,7 @@ interface Package {
   packingFee: string;
   productPrice: string;
   serviceFee: string;
+  packageFee: string;
   packageType?: string;
   startDate?: string;
   endDate?: string;
@@ -569,10 +570,11 @@ const OrderScreen: React.FC<OrderScreenProps> = ({ route, navigation }) => {
     try {
       let packageTotalAmount = 0;
       if (packageValue && selectedPackage) {
-        const packingFee = parseFloat(selectedPackage.packingFee) || 0;
-        const productPrice = parseFloat(selectedPackage.productPrice) || 0;
-        const serviceFee = parseFloat(selectedPackage.serviceFee) || 0;
-        packageTotalAmount = packingFee + productPrice + serviceFee;
+        // const packingFee = parseFloat(selectedPackage.packingFee) || 0;
+        // const productPrice = parseFloat(selectedPackage.productPrice) || 0;
+        // const serviceFee = parseFloat(selectedPackage.serviceFee) || 0;
+        const packageFee = parseFloat(selectedPackage.packageFee) || 0;
+        packageTotalAmount = packageFee;
       }
 
       const orderData = {
@@ -1168,10 +1170,11 @@ const OrderScreen: React.FC<OrderScreenProps> = ({ route, navigation }) => {
     let packageTotalAmount = 0;
 
     if (selectedPackage) {
-      const packingFee = parseFloat(selectedPackage.packingFee) || 0;
-      const productPrice = parseFloat(selectedPackage.productPrice) || 0;
-      const serviceFee = parseFloat(selectedPackage.serviceFee) || 0;
-      packageTotalAmount = packingFee + productPrice + serviceFee;
+      // const packingFee = parseFloat(selectedPackage.packingFee) || 0;
+      // const productPrice = parseFloat(selectedPackage.productPrice) || 0;
+      // const serviceFee = parseFloat(selectedPackage.serviceFee) || 0;
+      const packageFee = parseFloat(selectedPackage.packageFee) || 0;
+      packageTotalAmount = packageFee;
     }
 
     const additionalItemsTotal = additionalItems

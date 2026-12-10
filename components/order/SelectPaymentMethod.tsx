@@ -260,7 +260,7 @@ const SelectPaymentMethod: React.FC<SelectPaymentMethodProps> = ({
   }, [userId]);
 
   const isCashDisabled =
-    isImmediateFinalize || creditLimit === null || orderTotal >= creditLimit;
+    isImmediateFinalize || creditLimit === null || orderTotal >= creditLimit || creditLimit == 0;
 
   useEffect(() => {
     if (!loadingCredit && selectedMethod === "Cash" && isCashDisabled) {
@@ -618,7 +618,7 @@ const SelectPaymentMethod: React.FC<SelectPaymentMethodProps> = ({
                         >
                           Immediate finalization requires online payment.
                         </Text>
-                      ) : creditLimit === null ? (
+                      ) : creditLimit === null || creditLimit == 0 ? (
                         <Text
                           style={{
                             color: "#7F1D1D",
@@ -626,7 +626,7 @@ const SelectPaymentMethod: React.FC<SelectPaymentMethodProps> = ({
                             flexShrink: 1,
                           }}
                         >
-                          Cash payment is not available right now. Please use
+                          Cash on Delivery Payment is not available right now. Please use
                           Online Payment.
                         </Text>
                       ) : (
