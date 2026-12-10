@@ -38,9 +38,10 @@ interface Package {
   description: string;
   portion?: number;
   period?: number;
-  packingFee: string;
-  productPrice: string;
-  serviceFee: string;
+  packingFee?: string;
+  productPrice?: string;
+  serviceFee?: string;
+  packageFee: string;
   packageType?: string;
   endDate?: string | null;
   startDate?: string | null;
@@ -108,10 +109,7 @@ const PackagesScreen: React.FC<PackagesScreenProps> = ({ navigation }) => {
   };
 
   const renderPackage = ({ item }: { item: Package }) => {
-    const totalPrice =
-      parseFloat(item.packingFee) +
-      parseFloat(item.productPrice) +
-      parseFloat(item.serviceFee);
+    const totalPrice = parseFloat(item.packageFee) 
     const formattedTotalPrice = totalPrice.toLocaleString("en-US", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
@@ -185,6 +183,7 @@ const PackagesScreen: React.FC<PackagesScreenProps> = ({ navigation }) => {
                 selectedPackagePackingFee: item.packingFee,
                 selectedPackageProductPrice: item.productPrice,
                 selectedPackageServiceFee: item.serviceFee,
+                selectedPackageFee: item.packageFee,
                 packageType: item.packageType,
                 endDate: item.endDate,
               })

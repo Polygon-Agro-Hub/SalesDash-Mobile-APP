@@ -92,6 +92,7 @@ type RootStackParamList = {
     selectedPackageServiceFee: string;
     selectedPackagePackingFee: string;
     selectedPackageProductPrice: string;
+    selectedPackageFee: string;
     packageType?: string;
     endDate?: string | null;
   };

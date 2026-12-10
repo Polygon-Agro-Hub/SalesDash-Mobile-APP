@@ -56,6 +56,7 @@ interface PackageInfo {
   packingFee: string;
   productPrice: string;
   serviceFee: string;
+  packageFee: string;
   status: string;
 }
 interface AdditionalItem {
@@ -306,9 +307,10 @@ const OrderConfirmedScreen: React.FC<OrderConfirmedScreenProps> = ({
         passedInvoiceNumber ||
         `INV-${Date.now()}`;
 
-      const packagePrice = parseFloat(order?.packageInfo?.productPrice || "0");
-      const packingFee = parseFloat(order?.packageInfo?.packingFee || "0");
-      const serviceFee = parseFloat(order?.packageInfo?.serviceFee || "0");
+      // const packagePrice = parseFloat(order?.packageInfo?.productPrice || "0");
+      // const packingFee = parseFloat(order?.packageInfo?.packingFee || "0");
+      // const serviceFee = parseFloat(order?.packageInfo?.serviceFee || "0");
+      const packageFee =  parseFloat(order?.packageInfo?.packageFee || "0");
       const discountAmount = parseFloat(order?.discount || "0");
       const totalBeforeDiscount = parseFloat(order?.total || "0");
       const totalAmount = totalBeforeDiscount - discountAmount;
@@ -762,7 +764,7 @@ ${
           "
         >
           <div class="bold">${order?.packageInfo?.displayName || "Package"} (${String(order?.packageInfo?.packageDetails?.reduce((sum, item) => sum + (item.qty || 0), 0) || 0).padStart(2, "0")} Items)</div>
-          <div style="font-weight: 550; font-size: 16px">Rs. ${(packagePrice + packingFee + serviceFee).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</div>
+          <div style="font-weight: 550; font-size: 16px">Rs. ${(packageFee).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</div>
         </div>
         <div style="border: 1px solid #ddd; border-radius: 10px">
           <table class="table">
@@ -826,7 +828,7 @@ ${
             ? `
         <div style="display: flex; justify-content: space-between; margin-right: 20px; " class="ptext" >
           <p>${order?.packageInfo?.displayName || "Package"}</p>
-          <p>Rs. ${(packagePrice + packingFee + serviceFee).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</p>
+          <p>Rs. ${(packageFee).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</p>
         </div>`
             : ""
         }
