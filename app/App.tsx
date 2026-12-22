@@ -143,7 +143,7 @@ function MainTabNavigator() {
       />
       <Tab.Screen name="ProfileScreen" component={ProfileScreen} />
       <Tab.Screen name="ViewComplainScreen" component={ViewComplainScreen} />
-       <Tab.Screen
+      <Tab.Screen
               name="ExistingCustomerDetailsScreen"
               component={ExistingCustomerDetailsScreen as any}
             />
