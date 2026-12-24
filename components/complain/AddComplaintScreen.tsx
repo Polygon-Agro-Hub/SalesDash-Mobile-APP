@@ -203,7 +203,7 @@ const AddComplaintScreen: React.FC<AddComplaintScreenProps> = ({
           onBackPress={() => navigation.navigate("SidebarScreen")}
         />
 
-        <View className="px-6 max-w-[500px] w-full mx-auto flex items-center mb-6">
+        <View className="px-6 w-full mx-auto flex items-center mb-6">
           <View className="items-center mb-6">
             <Image
               source={require("@/assets/images/complain/complain.webp")}

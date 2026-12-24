@@ -7,7 +7,7 @@ const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const OrderScreenSkeleton: React.FC = () => {
   return (
     <View className="flex-1 bg-white">
-      <View className="flex-1 mx-auto w-full max-w-[500px]">
+      <View className="flex-1 mx-auto w-full">
         {/* Skeleton for Search Bar */}
         <View className="flex-row items-center bg-[#F5F1FC] px-4 h-[50px] border border-[#6B3BCF] rounded-full mt-[-6%] shadow-sm mx-6">
           <ContentLoader

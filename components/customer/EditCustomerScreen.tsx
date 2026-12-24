@@ -1160,7 +1160,7 @@ const EditCustomerScreen: React.FC<EditCustomerScreenProps> = ({
         extraScrollHeight={Platform.OS === "ios" ? 20 : 20}
         keyboardOpeningTime={0}
       >
-        <View className="px-6 mx-auto w-full max-w-[500px]">
+        <View className="px-6 mx-auto w-full">
           {renderBasicDetailsForm()}
         </View>
       </KeyboardAwareScrollView>

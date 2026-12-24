@@ -485,7 +485,7 @@ const ExcludeListAdd: React.FC<ExcludeListAddProps> = ({
           onBackPress={handleBackPress}
         />
 
-        <View className="flex-1 mx-auto w-full max-w-[500px]">
+        <View className="flex-1 mx-auto w-full">
           <View className="px-5">
             <Text className="text-center text-sm text-gray-500">
               Choose items the customer would prefer to include or exclude from
@@ -595,7 +595,7 @@ const ExcludeListAdd: React.FC<ExcludeListAddProps> = ({
           <TouchableOpacity
             onPress={handleNavigateIfNoCropsSelected}
             activeOpacity={0.8}
-            className="w-full max-w-[500px] items-center"
+            className="w-full items-center"
             disabled={loading}
           >
             <View

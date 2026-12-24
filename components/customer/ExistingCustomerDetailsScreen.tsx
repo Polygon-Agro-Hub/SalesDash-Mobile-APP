@@ -451,7 +451,7 @@ const ExistingCustomerDetailsScreen: React.FC<
           {loading ? (
             <ExistingCustomerDetailsScreenSkeleton />
           ) : (
-            <View className="flex-1 mx-auto w-full max-w-[500px]">
+            <View className="flex-1 mx-auto w-full">
               {/* Search Bar (own touchable so taps on its padding don't dismiss the keyboard) */}
               <TouchableWithoutFeedback onPress={() => {}} accessible={false}>
                 <View

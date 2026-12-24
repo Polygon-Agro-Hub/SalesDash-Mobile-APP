@@ -13,7 +13,7 @@ const ComplaintHistorySkeleton = () => {
     <View className="flex-1 bg-white">
       {/* Complaints List Skeleton wrapped in responsive container */}
       <View className="flex-1 px-6">
-        <View className="flex-1 mx-auto w-full max-w-[500px] mt-4">
+        <View className="flex-1 mx-auto w-full mt-4">
           <FlatList
             data={Array.from({ length: 5 }, (_, index) => ({ id: index }))}
             keyExtractor={(item) => item.id.toString()}

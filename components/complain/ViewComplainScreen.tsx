@@ -204,7 +204,7 @@ const ViewComplainScreen: React.FC<ViewComplainScreenProps> = ({
         <ViewComplainScreenSkeleton />
       ) : (
         <View className="flex-1 px-6">
-          <View className="flex-1 mx-auto w-full max-w-[500px]">
+          <View className="flex-1 mx-auto w-full">
             {isEmpty ? (
               <View className="flex-1 justify-center items-center">
                 <Image
@@ -281,7 +281,7 @@ const ViewComplainScreen: React.FC<ViewComplainScreenProps> = ({
       >
         <View className="flex-1 items-center bg-white">
           <View
-            className="bg-white p-6 rounded-lg shadow-lg w-full max-w-[500px]"
+            className="bg-white p-6 rounded-lg shadow-lg w-full"
             style={{ marginTop: 35 }}
           >
             {/* Close Button */}

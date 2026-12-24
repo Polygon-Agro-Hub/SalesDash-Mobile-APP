@@ -1451,7 +1451,7 @@ const ScheduleScreen: React.FC<ScheduleScreenProps> = ({
             }}
           />
           <View className="flex-1 bg-white items-center">
-            <View className="flex-1 w-full max-w-[500px]">
+            <View className="flex-1 w-full">
               <View className="px-6 py-3">
                 {/* Delivery Type / Schedule Type Dropdown */}
                 <Text className="text-[#000000] mb-2">Delivery Type</Text>
@@ -1873,7 +1873,7 @@ const ScheduleScreen: React.FC<ScheduleScreenProps> = ({
               }}
             >
               <View className="flex-1">
-                <View className="flex-row justify-between max-w-[500px]">
+                <View className="flex-row justify-between">
                   <Text className="text-[#5C5C5C]">
                     Delivery Fee :{" "}
                     <Text className="font-semibold text-[#5C5C5C]">

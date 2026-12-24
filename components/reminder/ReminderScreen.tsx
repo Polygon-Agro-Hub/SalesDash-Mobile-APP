@@ -295,7 +295,7 @@ const ReminderScreen: React.FC<ReminderScreenProps> = ({ navigation }) => {
           alignItems: "center",
         }}
       >
-        <View className="w-full max-w-[500px] items-center justify-center">
+        <View className="w-full items-center justify-center">
           <Text
             className="text-white font-bold"
             style={{ fontSize: SCREEN_HEIGHT > 900 ? 20 : 18 }}
@@ -319,7 +319,7 @@ const ReminderScreen: React.FC<ReminderScreenProps> = ({ navigation }) => {
           </TouchableOpacity>
         </View>
       ) : (
-        <View className="flex-1 mx-auto w-full max-w-[500px] px-6">
+        <View className="flex-1 mx-auto w-full px-6">
           <View style={{ flex: 1, paddingVertical: 16 }}>
             {isEmpty ? (
               <View className="flex-1 justify-center items-center mb-10">

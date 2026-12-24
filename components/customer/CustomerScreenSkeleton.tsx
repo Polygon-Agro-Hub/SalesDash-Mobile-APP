@@ -5,7 +5,7 @@ import ContentLoader, { Circle, Rect } from "react-content-loader/native";
 const CustomersScreenSkeleton: React.FC = () => {
   return (
     <View className="flex-1 bg-white">
-      <View className="flex-1 mx-auto w-full max-w-[500px]">
+      <View className="flex-1 mx-auto w-full">
         {/* Skeleton for Search Bar */}
         <View className="flex-row items-center bg-[#F5F1FC] px-6 py-0 rounded-full mt-[-22px] mx-6 shadow-md h-12">
           <ContentLoader

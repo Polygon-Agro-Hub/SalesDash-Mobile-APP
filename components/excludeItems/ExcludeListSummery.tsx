@@ -441,7 +441,7 @@ const ExcludeListSummery: React.FC<ExcludeListAddProps> = ({
         <View style={{ width: 45, marginRight: 10 }} />
       </View>
 
-      <View className="mx-auto w-full max-w-[500px]">
+      <View className="mx-auto w-full">
         <Text
           style={{ fontSize: 16, marginTop: -3 }}
           className="text-center text-[#393939]"
@@ -458,7 +458,7 @@ const ExcludeListSummery: React.FC<ExcludeListAddProps> = ({
         className="flex-1 mb-24"
         contentContainerStyle={{ flexGrow: 1 }}
       >
-        <View className="mx-auto w-full max-w-[500px] px-6">
+        <View className="mx-auto w-full px-6">
           {/* ---------------- Items prefer to include ---------------- */}
           <View
             style={{
@@ -748,7 +748,7 @@ const ExcludeListSummery: React.FC<ExcludeListAddProps> = ({
       {/* Bottom CTA */}
       <View className="absolute bottom-0 left-0 right-0 bg-white pt-4 pb-4 px-6 items-center">
         <TouchableOpacity
-          className="w-full max-w-[500px] items-center"
+          className="w-full items-center"
           onPress={() =>
             navigation.navigate("SelectOrderTypeNewCustomer", {
               id: Number(id || customerId),
