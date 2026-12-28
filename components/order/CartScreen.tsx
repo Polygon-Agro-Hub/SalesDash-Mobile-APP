@@ -796,7 +796,7 @@ const CratScreen: React.FC<CratScreenProps> = ({ navigation, route }) => {
         }
       />
       <View className="flex-1 items-center">
-        <View className="flex-1 w-full max-w-[500px]">
+        <View className="flex-1 w-full">
           <ScrollView
             className="flex-1 mt-4 px-6"
             showsVerticalScrollIndicator={false}

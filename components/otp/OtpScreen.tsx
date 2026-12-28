@@ -415,7 +415,7 @@ const OtpScreen: React.FC = () => {
             onBackPress={() => navigation.goBack()}
           />
           <View className="flex-1 bg-white items-center">
-            <View className="w-full max-w-[500px]" style={{ paddingTop: 24 }}>
+            <View className="w-full" style={{ paddingTop: 24 }}>
               {/* Illustration - Centered */}
               <View className="items-center justify-center mb-6">
                 <Image

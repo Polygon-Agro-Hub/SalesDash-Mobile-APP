@@ -490,7 +490,7 @@ const OrderConfimedOTPScreen: React.FC = () => {
             onBackPress={() => navigation.goBack()}
           />
           <View className="flex-1 bg-white items-center justify-center">
-            <View className="flex-1 justify-center w-full max-w-[500px]">
+            <View className="flex-1 justify-center w-full">
               <View className="items-center justify-center mb-6">
                 <Image
                   source={require("@/assets/images/otp/otp-check.webp")}

@@ -7,7 +7,7 @@ const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const ReminderScreenSkeleton = () => {
   return (
     <View className="flex-1 bg-white">
-      <View className="flex-1 mx-auto w-full max-w-[500px] mt-4">
+      <View className="flex-1 mx-auto w-full mt-4">
         <FlatList
           data={[...Array(8)]}
           keyExtractor={(_, index) => index.toString()}

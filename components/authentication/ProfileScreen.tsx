@@ -345,7 +345,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
             </View>
 
             <View className="bg-white px-6">
-              <View className="py-4 mx-auto w-full max-w-[500px]">
+              <View className="py-4 mx-auto w-full">
                 <View className="bg-[#6839CF] flex-row justify-between mt-3 py-3 rounded-2xl">
                   <View className="flex-1 items-center">
                     <Image

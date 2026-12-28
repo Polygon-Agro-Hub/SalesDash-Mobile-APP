@@ -556,7 +556,7 @@ const ViewOrdersScreen: React.FC<ViewOrdersScreenProps> = ({ navigation }) => {
               justifyContent: "center",
             }}
           >
-            <View className="w-full max-w-[500px] items-center">
+            <View className="w-full items-center">
               <Text
                 className="text-white font-semibold"
                 style={{ fontSize: SCREEN_HEIGHT > 900 ? 20 : 18 }}
@@ -573,7 +573,7 @@ const ViewOrdersScreen: React.FC<ViewOrdersScreenProps> = ({ navigation }) => {
           {loading ? (
             <OrderScreenSkeleton />
           ) : (
-            <View className="flex-1 mx-auto w-full max-w-[500px]">
+            <View className="flex-1 mx-auto w-full">
               {/* Search Bar (own touchable so taps on its padding don't dismiss the keyboard) */}
               <TouchableWithoutFeedback onPress={() => {}} accessible={false}>
                 <View className="flex-row items-center bg-[#F5F1FC] px-4 h-[50px] border border-[#6B3BCF] rounded-full mt-[-6%] shadow-sm mx-6">

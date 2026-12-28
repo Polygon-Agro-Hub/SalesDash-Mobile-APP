@@ -505,7 +505,7 @@ const SelectPaymentMethod: React.FC<SelectPaymentMethodProps> = ({
         onBackPress={goToSchedule}
       />
       <View className="flex-1 bg-white items-center">
-        <View className="flex-1 w-full max-w-[500px]">
+        <View className="flex-1 w-full">
           <ScrollView
             className="bg-white flex-1"
             keyboardShouldPersistTaps="handled"

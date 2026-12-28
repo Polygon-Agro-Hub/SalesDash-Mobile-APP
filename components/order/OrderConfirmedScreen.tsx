@@ -996,7 +996,7 @@ ${
         keyboardShouldPersistTaps="handled"
         className="w-full"
       >
-        <View className="bg-white w-full max-w-[500px] items-center mb-20">
+        <View className="bg-white w-full items-center mb-20">
           <View
             style={{ paddingHorizontal: wp(6), paddingVertical: hp(1) }}
             className="w-full items-center"

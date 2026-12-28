@@ -420,7 +420,7 @@ const CreateCustomPackage: React.FC<CreateCustomPackageProps> = ({
         />
 
         <View className="flex-1 items-center">
-          <View className="flex-1 w-full max-w-[500px] px-6">
+          <View className="flex-1 w-full px-6">
             {/* Search Bar */}
             <View
               className="mb-4 bg-[#F5F1FC] h-[50px] rounded-full flex-row items-center px-4 mt-2"

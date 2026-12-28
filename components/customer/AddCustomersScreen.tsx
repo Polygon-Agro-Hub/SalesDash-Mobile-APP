@@ -3067,7 +3067,7 @@ const validateBRFile = (
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="mx-auto w-full max-w-[500px] py-2 px-6">
+        <View className="mx-auto w-full py-2 px-6">
           {step === 1 && renderBasicDetailsForm()}
           {step === "company" && renderCompanyDetailsForm()}
           {step === 2 && renderResidentialAddressForm()}

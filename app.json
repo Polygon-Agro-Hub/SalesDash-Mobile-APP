@@ -2,7 +2,7 @@
   "expo": {
     "name": "SalesDash",
     "slug": "SalesDash",
-    "version": "1.0.18",
+    "version": "1.0.19",
     "orientation": "portrait",
     "icon": "./assets/images/public/favicon.png",
     "userInterfaceStyle": "light",
@@ -135,7 +135,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "df877257-cf43-4072-b8c8-b0fe02fd917d"
+        "projectId": ""
       }
     }
   }

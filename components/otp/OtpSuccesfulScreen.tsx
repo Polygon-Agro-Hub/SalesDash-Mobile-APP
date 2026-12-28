@@ -61,7 +61,7 @@ const OtpSuccesfulScreen: React.FC<OtpSuccesfulScreenProps> = ({
       <View className="flex-1 bg-white items-center">
         <View
           style={{ paddingHorizontal: 20, paddingVertical: 20 }}
-          className="flex-1 justify-center w-full max-w-[500px]"
+          className="flex-1 justify-center w-full"
         >
           {/* Success Image - Centered */}
           <View className="items-center justify-center mb-6">
