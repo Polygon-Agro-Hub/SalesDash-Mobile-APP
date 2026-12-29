@@ -26,6 +26,7 @@ import CustomHeader from "../common/CustomHeader";
 import GlobalSearchModal from "../common/GlobalSearchModal";
 import socketService from "@/services/socket/socket.service";
 import SeasonalPackageBanner from "./SeasonalPackageBanner";
+import PackageAddonSection, { AddonPackage } from "./PackageAddonSection";
 
 type OrderScreenNavigationProp = StackNavigationProp<
 	RootStackParamList,
@@ -274,6 +275,31 @@ const OrderScreen: React.FC<OrderScreenProps> = ({ route, navigation }) => {
 		useState(productItems);
 	const [packages, setPackages] = useState<Package[]>([]);
 	const [packageValue, setPackageValue] = useState<string>("");
+	const [selectedAddons, setSelectedAddons] = useState<AddonPackage[]>(
+		() =>
+			(route.params as any)?.addOnPackages ||
+			route.params?.orderData?.addOnPackages ||
+			[],
+	);
+
+	useEffect(() => {
+		const incomingAddons =
+			(route.params as any)?.addOnPackages ||
+			route.params?.orderData?.addOnPackages;
+		if (Array.isArray(incomingAddons)) {
+			setSelectedAddons(
+				incomingAddons
+					.filter((a: any) => a && (a.id || a.packageId))
+					.map((a: any) => ({
+						...a,
+						id: Number(a.id ?? a.packageId),
+					})),
+			);
+		}
+	}, [
+		(route.params as any)?.addOnPackages,
+		route.params?.orderData?.addOnPackages,
+	]);
 	const [refreshing, setRefreshing] = useState<boolean>(false);
 
 	useFocusEffect(
@@ -546,16 +572,31 @@ useEffect(() => {
 				packageTotalAmount = packageFee;
 			}
 
+			const addonsTotalAmount = selectedAddons.reduce(
+				(sum, addon) => sum + (parseFloat(String(addon.packageFee)) || 0),
+				0,
+			);
+			const additionalItemsTotal = additionalItems.reduce(
+				(sum, item) => sum + item.totalAmount,
+				0,
+			);
+			const computedTotal =
+				packageTotalAmount + additionalItemsTotal + addonsTotalAmount;
+			const formattedAddOnPackages = selectedAddons.map((addon) => ({
+				packageId: addon.id,
+				id: addon.id,
+				displayName: addon.displayName,
+				packageFee: parseFloat(String(addon.packageFee)) || 0,
+				qty: 1,
+			}));
+
 			const orderData = {
 				userId: route.params?.id,
 				isPackage: isPackageNum,
 				packageId: packageValue ? parseInt(packageValue) : null,
-				total:
-					packageTotalAmount +
-					additionalItems.reduce((sum, item) => sum + item.totalAmount, 0),
-				fullTotal:
-					packageTotalAmount +
-					additionalItems.reduce((sum, item) => sum + item.totalAmount, 0),
+				addOnPackages: formattedAddOnPackages,
+				total: computedTotal,
+				fullTotal: computedTotal,
 				discount: additionalItems.reduce((sum, item) => sum + item.discount, 0),
 				additionalItems: additionalItems.map((item) => ({
 					productId: item.id,
@@ -578,18 +619,15 @@ useEffect(() => {
 				number,
 				customerscreencustomerid,
 				packageId: packageValue ? parseInt(packageValue) : null,
+				addOnPackages: formattedAddOnPackages,
 				packageType: selectedPackage?.packageType,
 				startDate: selectedPackage?.startDate,
 				endDate: selectedPackage?.endDate,
 				rawPackageItems: items,
 				rawAdditionalItems: additionalItems,
 				isNewCustomer: route.params?.isNewCustomer,
-				total:
-					packageTotalAmount +
-					additionalItems.reduce((sum, item) => sum + item.totalAmount, 0),
-				fullTotal:
-					packageTotalAmount +
-					additionalItems.reduce((sum, item) => sum + item.totalAmount, 0),
+				total: computedTotal,
+				fullTotal: computedTotal,
 				discount: additionalItems.reduce((sum, item) => sum + item.discount, 0),
 				scheduleType: (route.params as any)?.scheduleType || (route.params as any)?.sheduleType,
 				sheduleType: (route.params as any)?.sheduleType || (route.params as any)?.scheduleType,
@@ -618,6 +656,7 @@ useEffect(() => {
 		isPackageNum,
 		packageValue,
 		additionalItems,
+		selectedAddons,
 		items,
 		navigation,
 		route.params?.id,
@@ -919,6 +958,9 @@ useEffect(() => {
 	useEffect(() => { }, [route.params]);
 
 	const handlePackageChange = (value: string | null) => {
+		if (value !== packageValue) {
+			setSelectedAddons([]);
+		}
 		if (value) {
 			setPackageValue(value);
 			const packageId = parseInt(value, 10);
@@ -1155,7 +1197,12 @@ useEffect(() => {
 				return total + itemTotal;
 			}, 0);
 
-		return (packageTotalAmount + additionalItemsTotal).toFixed(2);
+		const addonsTotal = selectedAddons.reduce(
+			(sum, addon) => sum + (parseFloat(String(addon.packageFee)) || 0),
+			0,
+		);
+
+		return (packageTotalAmount + additionalItemsTotal + addonsTotal).toFixed(2);
 	};
 
 	const handleGoBack = () => {
@@ -1680,6 +1727,15 @@ useEffect(() => {
 							))}
 						</View>
 					</View>
+				)}
+
+				{/* Add-On Packages Section */}
+				{Boolean(packageValue) && (
+					<PackageAddonSection
+						packageId={packageValue || selectedPackage?.id}
+						selectedAddonIds={selectedAddons.map((a) => a.id)}
+						onChangeAddons={setSelectedAddons}
+					/>
 				)}
 			</ScrollView>
 
