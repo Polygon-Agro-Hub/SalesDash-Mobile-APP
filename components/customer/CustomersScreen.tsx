@@ -34,10 +34,7 @@ interface CustomersScreenProps {
 }
 
 import CustomerCard, { Customer } from "./CustomerCard";
-
-type BuyerTab = "Retail" | "Wholesale";
-
-const BUYER_TABS: BuyerTab[] = ["Retail", "Wholesale"];
+import BuyerTypeTabs, { BuyerTab } from "./BuyerTypeTabs";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -455,58 +452,7 @@ const CustomersScreen: React.FC<CustomersScreenProps> = ({ navigation }) => {
               </TouchableWithoutFeedback>
 
               {/* Retail / Wholesale tabs */}
-              <TouchableWithoutFeedback onPress={() => {}} accessible={false}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    backgroundColor: "#F3F3F3",
-                    borderRadius: 16,
-                    padding: 6,
-                    marginHorizontal: 24,
-                    marginTop: 4,
-                    marginBottom: 8,
-                    ...Platform.select({
-                      ios: {
-                        shadowColor: "#000000",
-                        shadowOffset: { width: 0, height: 1 },
-                        shadowOpacity: 0.08,
-                        shadowRadius: 4,
-                      },
-                      android: { elevation: 2 },
-                    }),
-                  }}
-                >
-                  {BUYER_TABS.map((tab, index) => {
-                    const selected = activeTab === tab;
-                    return (
-                      <TouchableOpacity
-                        key={tab}
-                        activeOpacity={0.8}
-                        onPress={() => handleTabChange(tab)}
-                        style={{
-                          flex: 1,
-                          paddingVertical: 12,
-                          borderRadius: 12,
-                          alignItems: "center",
-                          marginLeft: index === 0 ? 0 : 6,
-                          backgroundColor: selected ? "#000000" : "#FFFFFF",
-                        }}
-                      >
-                        <Text
-                          style={{
-                            fontWeight: selected ? "700" : "400",
-                            fontSize: SCREEN_HEIGHT > 900 ? 16 : 14,
-                            letterSpacing: 0.3,
-                            color: selected ? "#FFFFFF" : "#657489",
-                          }}
-                        >
-                          {tab} Buyers
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </TouchableWithoutFeedback>
+              <BuyerTypeTabs activeTab={activeTab} onTabChange={handleTabChange} />
 
               {/* Floating Button */}
               {!isKeyboardVisible && (
