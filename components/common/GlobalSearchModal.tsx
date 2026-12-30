@@ -25,6 +25,7 @@ interface GlobalSearchModalProps {
   searchKeys?: string[];
   showSearch?: boolean;
   isLoading?: boolean;
+  useNativeModal?: boolean;
 }
 
 const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
@@ -42,6 +43,7 @@ const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   searchKeys = ["label"],
   showSearch = true,
   isLoading = false,
+  useNativeModal = true,
 }) => {
   const [searchValue, setSearchValue] = useState("");
   const [filteredData, setFilteredData] = useState(data);
@@ -194,6 +196,59 @@ const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     );
   };
 
+  const modalBody = (
+    <View className="flex-1 bg-black/50 justify-center items-center">
+      <View className="bg-white rounded-2xl w-11/12 max-w-[500px] max-h-[80%]">
+        {/* Header */}
+        <View className="flex-row justify-between items-center px-4 py-3 border-b border-gray-200">
+          <View>
+            <Text className="text-lg font-semibold">{title}</Text>
+            {multiSelect && selectedValues.length > 0 && (
+              <Text className="text-sm text-gray-500">
+                {selectedValues.length} selected
+              </Text>
+            )}
+          </View>
+          <TouchableOpacity onPress={onClose}>
+            <MaterialIcons name="close" size={24} color="#666" />
+          </TouchableOpacity>
+        </View>
+
+        {/* Search Bar - Conditional Rendering */}
+        {showSearch && renderSearchInput()}
+
+        {/* List or Loading State */}
+        {renderContent()}
+
+        {/* Done Button (only for multi-select) */}
+        {multiSelect && (
+          <View className="px-4 py-3 border-t border-gray-200">
+            <TouchableOpacity
+              className="bg-[#21202B] rounded-xl py-3 items-center"
+              onPress={handleDone}
+            >
+              <Text className="text-white font-semibold text-base">
+                {doneButtonText}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+
+  if (!useNativeModal) {
+    if (!visible) return null;
+    return (
+      <View
+        className="absolute inset-0"
+        style={{ zIndex: 9999, elevation: 9999 }}
+      >
+        {modalBody}
+      </View>
+    );
+  }
+
   return (
     <Modal
       visible={visible}
@@ -201,44 +256,7 @@ const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       animationType="slide"
       onRequestClose={onClose}
     >
-      <View className="flex-1 bg-black/50 justify-center items-center">
-        <View className="bg-white rounded-2xl w-11/12 max-w-[500px] max-h-[80%]">
-          {/* Header */}
-          <View className="flex-row justify-between items-center px-4 py-3 border-b border-gray-200">
-            <View>
-              <Text className="text-lg font-semibold">{title}</Text>
-              {multiSelect && selectedValues.length > 0 && (
-                <Text className="text-sm text-gray-500">
-                  {selectedValues.length} selected
-                </Text>
-              )}
-            </View>
-            <TouchableOpacity onPress={onClose}>
-              <MaterialIcons name="close" size={24} color="#666" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Search Bar - Conditional Rendering */}
-          {showSearch && renderSearchInput()}
-
-          {/* List or Loading State */}
-          {renderContent()}
-
-          {/* Done Button (only for multi-select) */}
-          {multiSelect && (
-            <View className="px-4 py-3 border-t border-gray-200">
-              <TouchableOpacity
-                className="bg-[#21202B] rounded-xl py-3 items-center"
-                onPress={handleDone}
-              >
-                <Text className="text-white font-semibold text-base">
-                  {doneButtonText}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-        </View>
-      </View>
+      {modalBody}
     </Modal>
   );
 };
