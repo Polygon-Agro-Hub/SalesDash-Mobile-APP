@@ -1816,7 +1816,15 @@ useEffect(() => {
 				visible={showAddModal}
 				animationType="slide"
 				transparent={true}
-				onRequestClose={handleGoBack}
+				onRequestClose={() => {
+					if (productModalVisible) {
+						setProductModalVisible(false);
+					} else if (unitModalVisible) {
+						setUnitModalVisible(false);
+					} else {
+						handleGoBack();
+					}
+				}}
 			>
 				<View className="flex-1 justify-center items-center bg-[#00000066] p-2">
 					<View
@@ -1968,8 +1976,9 @@ useEffect(() => {
 					</View>
 				</View>
 
-				{/* Product Selection Modal (inside Add More Modal for iOS stacking) */}
+				{/* Product Selection Overlay (inline inside Add More Modal to avoid iOS nested Modal freezes) */}
 				<GlobalSearchModal
+					useNativeModal={false}
 					visible={productModalVisible}
 					onClose={() => setProductModalVisible(false)}
 					title="Select Product"
@@ -2007,8 +2016,9 @@ useEffect(() => {
 					isLoading={productDropdownLoading}
 				/>
 
-				{/* Unit Selection Modal (inside Add More Modal for iOS stacking) */}
+				{/* Unit Selection Overlay (inline inside Add More Modal to avoid iOS nested Modal freezes) */}
 				<GlobalSearchModal
+					useNativeModal={false}
 					visible={unitModalVisible}
 					onClose={() => setUnitModalVisible(false)}
 					title="Select Unit"
@@ -2031,7 +2041,18 @@ useEffect(() => {
 			</Modal>
 
 			{/* Edit Item Modal */}
-			<Modal visible={modalVisible} transparent animationType="slide">
+			<Modal
+				visible={modalVisible}
+				transparent
+				animationType="slide"
+				onRequestClose={() => {
+					if (editUnitModalVisible) {
+						setEditUnitModalVisible(false);
+					} else {
+						setModalVisible(false);
+					}
+				}}
+			>
 				<View className="flex-1 justify-center items-center bg-[#00000066] bg-opacity-10">
 					<View className="bg-white p-6 rounded-xl w-11/12">
 						<Text className="text-gray-700 mb-2">Product</Text>
@@ -2139,6 +2160,28 @@ useEffect(() => {
 						</View>
 					</View>
 				</View>
+			{/* Edit Unit Selection Overlay (inline inside Edit Item Modal to stay above modal on iOS) */}
+			<GlobalSearchModal
+				useNativeModal={false}
+				visible={editUnitModalVisible}
+				onClose={() => setEditUnitModalVisible(false)}
+				title="Select Unit"
+				data={[
+					{ label: "Kg", value: "Kg" },
+					{ label: "g", value: "g" },
+				]}
+				selectedItems={[editSelectedUnit]}
+				onSelect={(items) => {
+					if (items.length > 0) {
+						handleEditUnitConversion(items[0]);
+					}
+					setEditUnitModalVisible(false);
+				}}
+				searchPlaceholder="Search unit..."
+				multiSelect={false}
+				showSearch={false}
+				isLoading={false}
+			/>
 			</Modal>
 
 			{/* Package Selection Modal */}
@@ -2159,33 +2202,6 @@ useEffect(() => {
 				showSearch={true}
 				isLoading={false}
 				noResultsText="No Packages Found"
-			/>
-
-			{/* NOTE: Product Selection Modal and Unit Selection Modal have been moved
-          inside the Add More Modal above. This is required on iOS because nested
-          Modals must be children of their parent Modal to appear correctly on
-          the native modal stack. The duplicates below have been removed. */}
-
-			{/* Edit Unit Selection Modal */}
-			<GlobalSearchModal
-				visible={editUnitModalVisible}
-				onClose={() => setEditUnitModalVisible(false)}
-				title="Select Unit"
-				data={[
-					{ label: "Kg", value: "Kg" },
-					{ label: "g", value: "g" },
-				]}
-				selectedItems={[editSelectedUnit]}
-				onSelect={(items) => {
-					if (items.length > 0) {
-						handleEditUnitConversion(items[0]);
-					}
-					setEditUnitModalVisible(false);
-				}}
-				searchPlaceholder="Search unit..."
-				multiSelect={false}
-				showSearch={false}
-				isLoading={false}
 			/>
 		</KeyboardAvoidingView>
 	);
