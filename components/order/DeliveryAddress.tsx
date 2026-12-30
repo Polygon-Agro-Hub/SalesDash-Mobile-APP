@@ -235,6 +235,10 @@ const DeliveryAddress: React.FC<DeliveryAddressProps> = ({
           route.params?.orderData?.packageId ??
           route.params?.packageId ??
           undefined,
+        addOnPackages:
+          (route.params as any)?.addOnPackages ??
+          route.params?.orderData?.addOnPackages ??
+          undefined,
         rawPackageItems: route.params?.rawPackageItems,
         rawAdditionalItems: route.params?.rawAdditionalItems,
         orderData: route.params?.orderData,
