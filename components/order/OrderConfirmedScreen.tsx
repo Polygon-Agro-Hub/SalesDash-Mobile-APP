@@ -57,7 +57,16 @@ interface PackageInfo {
   productPrice: string;
   serviceFee: string;
   packageFee: string;
+  qty?: number;
   status: string;
+}
+interface AddOnPackageInfo {
+  packageId: number;
+  displayName: string;
+  packageFee: string | number;
+  qty?: number;
+  status?: string;
+  packageDetails?: PackageDetail[];
 }
 interface AdditionalItem {
   productId: number;
@@ -118,6 +127,7 @@ interface Order {
   orderId: number;
   orderStatus: OrderStatus;
   packageInfo: PackageInfo;
+  addOnPackages?: AddOnPackageInfo[];
   scheduleDate: string;
   scheduleTime: string;
   scheduleType: string;
@@ -485,6 +495,78 @@ const OrderConfirmedScreen: React.FC<OrderConfirmedScreenProps> = ({
         `;
       }
 
+      const addOnPackages = Array.isArray(order?.addOnPackages)
+        ? order.addOnPackages
+        : [];
+      const addOnPackagesHtml = addOnPackages
+        .map((addon) => {
+          const addonFee = parseFloat(String(addon?.packageFee || "0")) || 0;
+          const addonQty = parseInt(String(addon?.qty ?? 1), 10) || 1;
+          const addonTotal = addonFee * addonQty;
+          const addonDetails = Array.isArray(addon?.packageDetails)
+            ? addon.packageDetails
+            : [];
+          const addonItemCount = addonDetails.reduce(
+            (sum, item) => sum + (Number(item.qty) || 0),
+            0,
+          );
+          const addonRows = addonDetails
+            .map(
+              (item, index) => `<tr>
+        <td style="text-align: center">${index + 1}</td>
+        <td class="tabledata">${item.productTypeName || "Item"}</td>
+        <td class="tabledata">${item.qty || "N/A"}</td>
+      </tr>`,
+            )
+            .join("");
+
+          return `
+      <!-- Add-on Package Section -->
+      <div class="section" style="margin-top: 20px; margin-bottom: 30px">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 10px;
+          "
+        >
+          <div class="bold">${addon?.displayName || "Add-on Package"}${addonItemCount > 0 ? ` (${String(addonItemCount).padStart(2, "0")} ${addonItemCount === 1 ? "Item" : "Items"})` : ""}</div>
+          <div style="font-weight: 550; font-size: 16px">Rs. ${addonTotal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</div>
+        </div>
+        ${addonRows
+              ? `<div style="border: 1px solid #ddd; border-radius: 10px">
+          <table class="table package-table">
+            <tr>
+              <th style="text-align: center; border-top-left-radius: 10px; width: 15%">
+                Index
+              </th>
+              <th style="width: 45%">Item Description</th>
+              <th style="border-top-right-radius: 10px; width: 40%">QTY</th>
+            </tr>
+            ${addonRows}
+          </table>
+        </div>`
+              : ""
+            }
+      </div>`;
+        })
+        .join("");
+
+      const addOnGrandTotalRowsHtml = addOnPackages
+        .map((addon) => {
+          const addonFee = parseFloat(String(addon?.packageFee || "0")) || 0;
+          const addonQty = parseInt(String(addon?.qty ?? 1), 10) || 1;
+          const addonTotal = addonFee * addonQty;
+          return `
+        <div style="display: flex; justify-content: space-between; margin-right: 20px;" class="ptext">
+          <p>${addon?.displayName || "Add-on"}</p>
+          <p>Rs. ${addonTotal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</p>
+        </div>`;
+        })
+        .join("");
+
       let packageDetailsRows = "";
       if (
         order?.packageInfo?.packageDetails &&
@@ -593,6 +675,10 @@ const OrderConfirmedScreen: React.FC<OrderConfirmedScreenProps> = ({
         width: 100%;
         border-collapse: collapse;
         margin-bottom: 20px;
+      }
+      .package-table {
+        table-layout: fixed;
+        width: 100%;
       }
       .table th,
       .table td {
@@ -761,12 +847,12 @@ ${order?.customerInfo?.phoneNumber2
           <div style="font-weight: 550; font-size: 16px">Rs. ${(packageFee).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</div>
         </div>
         <div style="border: 1px solid #ddd; border-radius: 10px">
-          <table class="table">
+          <table class="table package-table">
             <tr>
-              <th style="text-align: center; border-top-left-radius: 10px">
+              <th style="text-align: center; border-top-left-radius: 10px; width: 15%">
                 Index
               </th>
-              <th>Item Description</th>
+              <th style="width: 45%">Item Description</th>
               <th style="border-top-right-radius: 10px; width: 40%">QTY</th>
             </tr>
             ${packageDetailsRows}
@@ -775,6 +861,8 @@ ${order?.customerInfo?.phoneNumber2
       </div>`
           : ""
         }
+
+      ${addOnPackagesHtml}
 
       ${uniqueAdditionalItems && uniqueAdditionalItems.length > 0
           ? `
@@ -824,6 +912,7 @@ ${order?.customerInfo?.phoneNumber2
         </div>`
           : ""
         }
+        ${addOnGrandTotalRowsHtml}
         ${uniqueAdditionalItems && uniqueAdditionalItems.length > 0
           ? `
         <div style=" display: flex; justify-content: space-between; margin-right: 20px;" class="ptext" > 

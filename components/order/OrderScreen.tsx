@@ -1175,6 +1175,17 @@ useEffect(() => {
 		return (discountPerKg * quantityInKg).toFixed(2);
 	};
 
+	const selectedAddProductData = productItems.find(
+		(item) => item.value === productValue,
+	);
+	const addMinStartValue = selectedAddProductData?.startValue
+		? Number(selectedAddProductData.startValue)
+		: 0;
+	const minAddQuantity =
+		selectedUnit === "Kg" ? addMinStartValue : addMinStartValue * 1000;
+	const isAddQuantityAtMin =
+		!selectedAddProductData || quantity <= minAddQuantity + 1e-6;
+
 	const discount = Number(calculateDiscountForQuantity());
 
 	const calculateGrandTotal = () => {
@@ -1232,7 +1243,9 @@ useEffect(() => {
 		const selectedProductData = productItems.find(
 			(item) => item.value === productValue,
 		);
-		const changeBy = selectedProductData?.changeby
+		if (!selectedProductData) return;
+
+		const changeBy = selectedProductData.changeby
 			? Number(selectedProductData.changeby)
 			: 1;
 
@@ -1251,10 +1264,12 @@ useEffect(() => {
 		const selectedProductData = productItems.find(
 			(item) => item.value === productValue,
 		);
-		const changeBy = selectedProductData?.changeby
+		if (!selectedProductData) return;
+
+		const changeBy = selectedProductData.changeby
 			? Number(selectedProductData.changeby)
 			: 1;
-		const startValue = selectedProductData?.startValue
+		const startValue = selectedProductData.startValue
 			? Number(selectedProductData.startValue)
 			: 0;
 
@@ -1384,6 +1399,7 @@ useEffect(() => {
 	}, [productValue, productItems]);
 
 	const handleUnitConversion = (newUnit: string) => {
+		if (!productValue) return;
 		const currentUnit = selectedUnit;
 
 		if (currentUnit === newUnit) return;
@@ -1620,7 +1636,14 @@ useEffect(() => {
 							</TouchableOpacity>
 						</View>
 
-						<View className="bg-white border-[#3F3F3F]">
+						<View
+							className="bg-white border-t border-b border-[#CDCDCD]"
+							style={{
+								borderTopWidth: 1,
+								borderBottomWidth: 1,
+								borderColor: "#CDCDCD",
+							}}
+						>
 							{items.map((item, index) => (
 								<View
 									key={index}
@@ -1629,11 +1652,17 @@ useEffect(() => {
 											: ""
 										}`}
 								>
-									<Text className="text-gray-800 font-medium flex-1">
+									<Text
+										className="text-[#5D5D5D] font-medium flex-1"
+										style={{ color: "#5D5D5D" }}
+									>
 										{item.name}
 									</Text>
 									<View className=" px-2 py-1 rounded min-w-[32px] items-center">
-										<Text className="text-gray-600 font-medium text-sm">
+										<Text
+											className="text-[#5D5D5D] font-medium text-sm"
+											style={{ color: "#5D5D5D" }}
+										>
 											{item.qty}
 										</Text>
 									</View>
@@ -1676,7 +1705,14 @@ useEffect(() => {
 							)}
 						</View>
 
-						<View className="bg-white rounded-lg border border-white">
+						<View
+							className="bg-white border-t border-b border-[#CDCDCD]"
+							style={{
+								borderTopWidth: 1,
+								borderBottomWidth: 1,
+								borderColor: "#CDCDCD",
+							}}
+						>
 							{additionalItems.map((item, index) => (
 								<TouchableOpacity
 									key={item.id}
@@ -1702,14 +1738,20 @@ useEffect(() => {
 
 									{/* Item details */}
 									<View className="flex-1 ml-2">
-										<Text className="text-gray-800 font-medium">
+										<Text
+											className="text-[#5D5D5D] font-medium"
+											style={{ color: "#5D5D5D" }}
+										>
 											{item.name}
 										</Text>
 									</View>
 
 									{/* Quantity and edit button */}
 									<View className="flex-row items-center gap-3">
-										<Text className="text-gray-600 text-sm font-medium">
+										<Text
+											className="text-[#5D5D5D] text-sm font-medium"
+											style={{ color: "#5D5D5D" }}
+										>
 											{item.quantity}
 											{item.unit}
 										</Text>
@@ -1874,35 +1916,73 @@ useEffect(() => {
 							<Text className="text-gray-700 mb-3">Quantity</Text>
 							<View className="flex-row items-center gap-2">
 								{/* Quantity stepper */}
-								<View className="flex-row items-center bg-gray-100 rounded-full flex-1 h-[50px]">
+								<View className="flex-row items-center bg-[#F6F6F6] rounded-full flex-1 h-[50px] px-2">
 									<TouchableOpacity
-										className="w-12 h-[50px] items-center justify-center"
 										onPress={decrementQuantity}
+										disabled={isAddQuantityAtMin}
+										activeOpacity={0.7}
+										style={{
+											width: 34,
+											height: 34,
+											borderRadius: 9999,
+											borderWidth: 1,
+											borderColor: isAddQuantityAtMin ? "#9CAEC4" : "#4B4B4B",
+											backgroundColor: isAddQuantityAtMin ? "#A8B3C5" : "#5D5D5D",
+											alignItems: "center",
+											justifyContent: "center",
+										}}
 									>
-										<Text className="text-gray-700 text-xl font-bold">-</Text>
+										<Feather name="minus" size={18} color="#FFFFFF" />
 									</TouchableOpacity>
-									<Text className="flex-1 text-center text-gray-700">
+									<Text
+										className={`flex-1 text-center font-medium ${selectedAddProductData ? "text-gray-800" : "text-gray-400"}`}
+									>
 										{(quantity || 0).toFixed(2)}
 									</Text>
 									<TouchableOpacity
-										className="w-12 h-[50px] items-center justify-center"
 										onPress={incrementQuantity}
+										disabled={!selectedAddProductData}
+										activeOpacity={0.7}
+										style={{
+											width: 34,
+											height: 34,
+											borderRadius: 9999,
+											borderWidth: 1,
+											borderColor: !selectedAddProductData ? "#9CAEC4" : "#4B4B4B",
+											backgroundColor: !selectedAddProductData ? "#A8B3C5" : "#5D5D5D",
+											alignItems: "center",
+											justifyContent: "center",
+										}}
 									>
-										<Text className="text-gray-700 text-xl font-bold">+</Text>
+										<Feather name="plus" size={18} color="#FFFFFF" />
 									</TouchableOpacity>
 								</View>
 
 								{/* Unit button */}
 								<TouchableOpacity
-									onPress={() => setUnitModalVisible(true)}
-									className="bg-[#F6F6F6] border border-[#F6F6F6] rounded-3xl px-4 h-[50px] flex-row items-center justify-between"
-									style={{ width: 100 }}
+									onPress={() => {
+										if (selectedAddProductData) {
+											setUnitModalVisible(true);
+										}
+									}}
+									disabled={!selectedAddProductData}
+									activeOpacity={selectedAddProductData ? 0.7 : 1}
+									className="bg-[#F6F6F6] border border-[#F6F6F6] rounded-full px-3 h-[50px] flex-row items-center justify-center"
+									style={{
+										width: 100,
+										gap: 6,
+										opacity: selectedAddProductData ? 1 : 0.55,
+									}}
 								>
-									<Text className="text-black">{selectedUnit}</Text>
-									<MaterialIcons
-										name="arrow-drop-down"
-										size={22}
-										color="#666"
+									<Text
+										className={`text-center ${selectedAddProductData ? "text-black" : "text-gray-400"}`}
+									>
+										{selectedUnit}
+									</Text>
+									<Feather
+										name="chevron-down"
+										size={16}
+										color={selectedAddProductData ? "#666" : "#9CA3AF"}
 									/>
 								</TouchableOpacity>
 							</View>
@@ -1942,11 +2022,14 @@ useEffect(() => {
 						) : null}
 
 						{/* Action Buttons */}
-						<View className="gap-3">
+						<View className="gap-3 w-full">
 							<TouchableOpacity
 								onPress={handleGoBack}
-								className="bg-gray-200 py-3 rounded-full items-center mb-3"
+								className="bg-gray-200 py-3 px-4 rounded-full items-center justify-center mb-3 w-full"
 								style={{
+									width: "100%",
+									alignItems: "center",
+									justifyContent: "center",
 									shadowColor: "#000",
 									shadowOffset: { width: 0, height: 2 },
 									shadowOpacity: 0.1,
@@ -1954,15 +2037,28 @@ useEffect(() => {
 									elevation: 3,
 								}}
 							>
-								<Text className="text-gray-700 font-semibold text-base">
+								<Text
+									numberOfLines={1}
+									adjustsFontSizeToFit
+									minimumFontScale={0.85}
+									className="text-gray-700 font-semibold text-base text-center"
+									style={{
+										width: "100%",
+										textAlign: "center",
+										includeFontPadding: false,
+									}}
+								>
 									Go Back
 								</Text>
 							</TouchableOpacity>
 
 							<TouchableOpacity
 								onPress={handleSaveItem}
-								className="bg-purple-600 py-3 rounded-full items-center"
+								className="bg-purple-600 py-3 px-4 rounded-full items-center justify-center w-full"
 								style={{
+									width: "100%",
+									alignItems: "center",
+									justifyContent: "center",
 									shadowColor: "#7C3AED",
 									shadowOffset: { width: 0, height: 4 },
 									shadowOpacity: 0.3,
@@ -1970,7 +2066,19 @@ useEffect(() => {
 									elevation: 6,
 								}}
 							>
-								<Text className="text-white font-semibold text-base">Save</Text>
+								<Text
+									numberOfLines={1}
+									adjustsFontSizeToFit
+									minimumFontScale={0.85}
+									className="text-white font-semibold text-base text-center"
+									style={{
+										width: "100%",
+										textAlign: "center",
+										includeFontPadding: false,
+									}}
+								>
+									Save
+								</Text>
 							</TouchableOpacity>
 						</View>
 					</View>
@@ -2037,6 +2145,30 @@ useEffect(() => {
 					multiSelect={false}
 					showSearch={false}
 					isLoading={false}
+					renderItem={(item, isSelected) => (
+						<TouchableOpacity
+							onPress={() => {
+								handleUnitConversion(item.value);
+								setUnitModalVisible(false);
+							}}
+							className={`px-4 py-3.5 items-center justify-center ${
+								item.value === "Kg" ? "border-b border-gray-200" : ""
+							}`}
+						>
+							<Text
+								className={`text-base text-center ${
+									isSelected ? "font-semibold text-[#21202B]" : "text-gray-800"
+								}`}
+							>
+								{item.label}
+							</Text>
+							{isSelected && (
+								<View style={{ position: "absolute", right: 16 }}>
+									<MaterialIcons name="check" size={20} color="#21202B" />
+								</View>
+							)}
+						</TouchableOpacity>
+					)}
 				/>
 			</Modal>
 
@@ -2125,11 +2257,14 @@ useEffect(() => {
 						</View>
 
 						{/* Buttons */}
-						<View className="gap-3">
+						<View className="gap-3 w-full">
 							<TouchableOpacity
-								className="bg-gray-300 py-3 rounded-full items-center justify-center mb-3"
+								className="bg-gray-300 py-3 px-4 rounded-full items-center justify-center mb-3 w-full"
 								onPress={() => setModalVisible(false)}
 								style={{
+									width: "100%",
+									alignItems: "center",
+									justifyContent: "center",
 									shadowColor: "#000",
 									shadowOffset: { width: 0, height: 2 },
 									shadowOpacity: 0.12,
@@ -2137,15 +2272,28 @@ useEffect(() => {
 									elevation: 4,
 								}}
 							>
-								<Text className="text-gray-700 font-semibold text-center">
+								<Text
+									numberOfLines={1}
+									adjustsFontSizeToFit
+									minimumFontScale={0.85}
+									className="text-gray-700 font-semibold text-center"
+									style={{
+										width: "100%",
+										textAlign: "center",
+										includeFontPadding: false,
+									}}
+								>
 									Go Back
 								</Text>
 							</TouchableOpacity>
 
 							<TouchableOpacity
-								className="bg-purple-700 py-3 rounded-full items-center justify-center"
+								className="bg-purple-700 py-3 px-4 rounded-full items-center justify-center w-full"
 								onPress={saveUpdatedItem}
 								style={{
+									width: "100%",
+									alignItems: "center",
+									justifyContent: "center",
 									shadowColor: "#7C3AED",
 									shadowOffset: { width: 0, height: 4 },
 									shadowOpacity: 0.3,
@@ -2153,7 +2301,17 @@ useEffect(() => {
 									elevation: 6,
 								}}
 							>
-								<Text className="text-white font-semibold text-center">
+								<Text
+									numberOfLines={1}
+									adjustsFontSizeToFit
+									minimumFontScale={0.85}
+									className="text-white font-semibold text-center"
+									style={{
+										width: "100%",
+										textAlign: "center",
+										includeFontPadding: false,
+									}}
+								>
 									Save
 								</Text>
 							</TouchableOpacity>
