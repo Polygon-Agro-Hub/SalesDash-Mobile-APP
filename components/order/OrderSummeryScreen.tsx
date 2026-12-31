@@ -261,7 +261,9 @@ const OrderSummeryScreen: React.FC<OrderSummeryScreenProps> = ({
             route.params?.selectedAddress?.city ||
             fetchedCustomerData.buildingDetails?.city;
 
-          if (customerCity) {
+          if (typeof route.params?.deliveryCharge === "number") {
+            setDeliveryFee(route.params.deliveryCharge);
+          } else if (customerCity) {
             try {
               const cityResponse = await axios.get<{ data: City[] }>(
                 `${environment.API_BASE_URL}api/customer/get-city`,
@@ -474,6 +476,10 @@ const OrderSummeryScreen: React.FC<OrderSummeryScreenProps> = ({
           packageId: Number(
             currentPackageItem.packageId || route.params?.packageId,
           ),
+          addOnPackages:
+            (route.params as any)?.addOnPackages ||
+            route.params?.orderData?.addOnPackages ||
+            [],
           total: Number(fullTotal + discount),
           fullTotal: Number(fullTotal),
           discount: Number(discount),
@@ -834,6 +840,10 @@ const OrderSummeryScreen: React.FC<OrderSummeryScreenProps> = ({
       customerscreencustomerid: customerscreencustomerid,
       name: `${customerData?.firstName} ${customerData?.lastName}`,
       packageId: currentOrderItem.packageId || route.params?.packageId,
+      addOnPackages:
+        (route.params as any)?.addOnPackages ||
+        route.params?.orderData?.addOnPackages ||
+        [],
       packageItems: restoredPackageItems,
       additionalItems: restoredAdditionalItems,
       subtotal,

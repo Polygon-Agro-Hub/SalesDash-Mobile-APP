@@ -191,7 +191,6 @@ const WEEK_OPTIONS = [
   { label: "02 Weeks", value: "02" },
   { label: "03 Weeks", value: "03" },
   { label: "04 Weeks", value: "04" },
-  { label: "12 Weeks", value: "12" },
 ];
 
 const DAYS_OF_WEEK = [
@@ -226,6 +225,43 @@ const getOrdinal = (n: number) => {
   const s = ["th", "st", "nd", "rd"];
   const v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
+};
+
+const toYmd = (val?: string | Date | null): string => {
+  if (!val) return "";
+  if (val instanceof Date) {
+    if (isNaN(val.getTime())) return "";
+    const y = val.getFullYear();
+    const m = String(val.getMonth() + 1).padStart(2, "0");
+    const d = String(val.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  const str = String(val).trim();
+  const match = str.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+  if (match) {
+    return `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}`;
+  }
+  const parsed = new Date(str);
+  if (isNaN(parsed.getTime())) return "";
+  return toYmd(parsed);
+};
+
+const formatOrdinalDate = (ymd: string): string => {
+  const parts = ymd.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return ymd;
+  const [year, month, day] = parts;
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ];
+  const mod100 = day % 100;
+  let suffix = "th";
+  if (mod100 < 11 || mod100 > 13) {
+    if (day % 10 === 1) suffix = "st";
+    else if (day % 10 === 2) suffix = "nd";
+    else if (day % 10 === 3) suffix = "rd";
+  }
+  return `${day}${suffix} ${monthNames[month - 1]} ${year}`;
 };
 
 const ScheduleScreen: React.FC<ScheduleScreenProps> = ({
@@ -392,9 +428,14 @@ const ScheduleScreen: React.FC<ScheduleScreenProps> = ({
   const [viewOrdersModalVisible, setViewOrdersModalVisible] = useState(false);
   const [zeroOrdersAlertVisible, setZeroOrdersAlertVisible] = useState(false);
 
+  const [baseDeliveryFee, setBaseDeliveryFee] = useState<number>(
+    incomingDeliveryCharge || 0,
+  );
   const [deliveryFee, setDeliveryFee] = useState<number>(
     incomingDeliveryCharge || 0,
   );
+  const [hasFreeDelivery, setHasFreeDelivery] = useState<boolean>(false);
+  const [freeDeliveryDateText, setFreeDeliveryDateText] = useState<string>("");
 
   const isDeliveryFeeReady =
     !!selectedAddress && typeof route.params?.deliveryCharge === "number";
@@ -458,12 +499,15 @@ const ScheduleScreen: React.FC<ScheduleScreenProps> = ({
 
   const timeSlots = TIME_SLOTS;
 
-  // Keep delivery fee in sync if params change (e.g. address re-confirmed)
+  // Keep base delivery fee in sync if params change (e.g. address re-confirmed)
   useEffect(() => {
     if (typeof route.params?.deliveryCharge === "number") {
-      setDeliveryFee(route.params.deliveryCharge);
+      setBaseDeliveryFee(route.params.deliveryCharge);
+      if (!hasFreeDelivery) {
+        setDeliveryFee(route.params.deliveryCharge);
+      }
     }
-  }, [route.params?.deliveryCharge]);
+  }, [route.params?.deliveryCharge, hasFreeDelivery]);
 
   // Re-sync local schedule state when route params change
   useEffect(() => {
@@ -976,6 +1020,89 @@ const ScheduleScreen: React.FC<ScheduleScreenProps> = ({
 
     return firstOrderDate.getTime() === minDeliveryDate.getTime();
   }, [calculatedOrders, seasonalInfo, isWholesale, isAlacarteOnly]);
+
+  // Check if customer has a confirmed subscription order on the E.P.S.D. date
+  useEffect(() => {
+    let isMounted = true;
+    const targetUserId = route.params?.customerid || customerId || id;
+    const epsdDateObj =
+      seasonalInfo?.minAvailDate ||
+      getMinDeliveryDate(isWholesale, undefined, isAlacarteOnly);
+    const epsdYmd = toYmd(epsdDateObj);
+
+    const scheduledYmd =
+      scheduleType === "One Time"
+        ? toYmd(selectedDate)
+        : toYmd(calculatedOrders[0]?.dateObj);
+
+    if (!targetUserId || !scheduledYmd || !epsdYmd || scheduledYmd !== epsdYmd) {
+      setHasFreeDelivery(false);
+      setFreeDeliveryDateText("");
+      setDeliveryFee(baseDeliveryFee);
+      return;
+    }
+
+    const checkSubscription = async () => {
+      try {
+        const storedToken = await AsyncStorage.getItem("authToken");
+        if (!storedToken) return;
+
+        const response = await axios.get<{
+          success: boolean;
+          data?: { hasConfirmedSubscription: boolean; sheduleDate?: string };
+        }>(
+          `${environment.API_BASE_URL}api/orders/check-confirmed-subscription`,
+          {
+            params: {
+              userId: Number(targetUserId),
+              scheduleDate: scheduledYmd,
+            },
+            headers: {
+              Authorization: `Bearer ${storedToken}`,
+              "Cache-Control": "no-cache, no-store, must-revalidate",
+              Pragma: "no-cache",
+              Expires: "0",
+            },
+          },
+        );
+
+        if (!isMounted) return;
+
+        if (response.data?.data?.hasConfirmedSubscription) {
+          setHasFreeDelivery(true);
+          setFreeDeliveryDateText(formatOrdinalDate(scheduledYmd));
+          setDeliveryFee(0);
+        } else {
+          setHasFreeDelivery(false);
+          setFreeDeliveryDateText("");
+          setDeliveryFee(baseDeliveryFee);
+        }
+      } catch (err) {
+        if (!isMounted) return;
+        console.error("Error checking confirmed subscription on date:", err);
+        setHasFreeDelivery(false);
+        setFreeDeliveryDateText("");
+        setDeliveryFee(baseDeliveryFee);
+      }
+    };
+
+    checkSubscription();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [
+    scheduleType,
+    selectedDate,
+    calculatedOrders,
+    seasonalInfo?.minAvailDate,
+    isWholesale,
+    isAlacarteOnly,
+    baseDeliveryFee,
+    route.params?.customerid,
+    customerId,
+    id,
+  ]);
 
   const isScheduleReady = useMemo(() => {
     if (scheduleType === "One Time") {
@@ -1521,6 +1648,40 @@ const ScheduleScreen: React.FC<ScheduleScreenProps> = ({
                         color="#666"
                       />
                     </TouchableOpacity>
+
+                    {hasFreeDelivery && (
+                      <View
+                        style={{
+                          backgroundColor: "#E6FCF5",
+                          borderRadius: 12,
+                          paddingHorizontal: 14,
+                          paddingVertical: 12,
+                          marginTop: 20,
+                          marginBottom: 12,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            color: "#0D9488",
+                            fontWeight: "700",
+                            fontSize: 14,
+                            marginBottom: 4,
+                          }}
+                        >
+                          Free Delivery Unlocked!
+                        </Text>
+                        <Text
+                          style={{
+                            color: "#0F766E",
+                            fontSize: 13,
+                            lineHeight: 19,
+                          }}
+                        >
+                          This order qualifies for free delivery because it's scheduled for{" "}
+                          {freeDeliveryDateText}, the same day as one of your customer's subscription orders.
+                        </Text>
+                      </View>
+                    )}
                   </>
                 )}
 
@@ -1616,6 +1777,40 @@ const ScheduleScreen: React.FC<ScheduleScreenProps> = ({
                           View My Orders
                         </Text>
                       </TouchableOpacity>
+                    )}
+
+                    {hasFreeDelivery && (
+                      <View
+                        style={{
+                          backgroundColor: "#E6FCF5",
+                          borderRadius: 12,
+                          paddingHorizontal: 14,
+                          paddingVertical: 12,
+                          marginTop: 8,
+                          marginBottom: 12,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            color: "#0D9488",
+                            fontWeight: "700",
+                            fontSize: 14,
+                            marginBottom: 4,
+                          }}
+                        >
+                          Free Delivery Unlocked!
+                        </Text>
+                        <Text
+                          style={{
+                            color: "#0F766E",
+                            fontSize: 13,
+                            lineHeight: 19,
+                          }}
+                        >
+                          The first order qualifies for free delivery because it's scheduled for{" "}
+                          {freeDeliveryDateText}, the same day as one of your customer's subscription orders.
+                        </Text>
+                      </View>
                     )}
                   </>
                 )}
@@ -1873,13 +2068,33 @@ const ScheduleScreen: React.FC<ScheduleScreenProps> = ({
               }}
             >
               <View className="flex-1">
-                <View className="flex-row justify-between">
-                  <Text className="text-[#5C5C5C]">
-                    Delivery Fee :{" "}
+                <View className="flex-row items-center">
+                  <Text className="text-[#5C5C5C]">Delivery Fee : </Text>
+                  {hasFreeDelivery ? (
+                    <View
+                      style={{
+                        backgroundColor: "#E6FCF5",
+                        paddingHorizontal: 12,
+                        paddingVertical: 3,
+                        borderRadius: 999,
+                        marginLeft: 4,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: "#0D9488",
+                          fontWeight: "700",
+                          fontSize: 12,
+                        }}
+                      >
+                        FREE
+                      </Text>
+                    </View>
+                  ) : (
                     <Text className="font-semibold text-[#5C5C5C]">
                       + Rs. {deliveryFee.toFixed(2)}
                     </Text>
-                  </Text>
+                  )}
                 </View>
 
                 <View className="flex-row justify-between mt-2">
