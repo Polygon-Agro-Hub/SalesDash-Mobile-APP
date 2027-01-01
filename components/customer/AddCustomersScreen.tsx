@@ -1873,7 +1873,7 @@ const validateBRFile = (
               onBlur={() => {
                 handleFieldTouch("firstName");
               }}
-              style={[{ fontStyle: firstName ? "normal" : "italic" }]}
+              style={[{ color: "#000000", fontStyle: firstName ? "normal" : "italic" }]}
             />
             {firstNameError ? (
               <Text className="text-red-500 text-xs pl-4 pt-1">
@@ -1904,7 +1904,7 @@ const validateBRFile = (
             onBlur={() => {
               handleFieldTouch("lastName");
             }}
-            style={[{ fontStyle: lastName ? "normal" : "italic" }]}
+            style={[{ color: "#000000", fontStyle: lastName ? "normal" : "italic" }]}
           />
           {lastNameError ? (
             <Text className="text-red-500 text-xs pl-4 pt-1">
@@ -1938,7 +1938,7 @@ const validateBRFile = (
                 setPhoneNumber("+94");
               }
             }}
-            style={[{ fontStyle: phoneNumber ? "normal" : "italic" }]}
+            style={[{ color: "#000000", fontStyle: phoneNumber ? "normal" : "italic" }]}
           />
           {phoneError ? (
             <Text className="text-red-500 text-xs pl-4 pt-1">{phoneError}</Text>
@@ -1969,7 +1969,7 @@ const validateBRFile = (
             onBlur={() => {
               handleFieldTouch("email");
             }}
-            style={[{ fontStyle: email ? "normal" : "italic" }]}
+            style={[{ color: "#000000", fontStyle: email ? "normal" : "italic" }]}
           />
           {emailError ? (
             <Text className="text-red-500 text-xs pl-4 pt-1">{emailError}</Text>
@@ -2100,7 +2100,7 @@ const validateBRFile = (
               handleFieldTouch("nic");
             }}
             maxLength={docType === "NIC" ? 12 : undefined}
-            style={[{ fontStyle: nic ? "normal" : "italic" }]}
+            style={[{ color: "#000000", fontStyle: nic ? "normal" : "italic" }]}
           />
           {nicError ? (
             <Text className="text-red-500 text-xs pl-4 pt-1">{nicError}</Text>
@@ -2126,7 +2126,7 @@ const validateBRFile = (
                   setCompanyName(text);
                   if (companyNameError) setCompanyNameError("");
                 }}
-                style={[{ fontStyle: companyName ? "normal" : "italic" }]}
+                style={[{ color: "#000000", fontStyle: companyName ? "normal" : "italic" }]}
               />
               {companyNameError ? (
                 <Text className="text-red-500 text-xs pl-4 pt-1">
@@ -2150,7 +2150,7 @@ const validateBRFile = (
                 value={companyPhone}
                 onChangeText={handleCompanyPhoneChange}
                 maxLength={12}
-                style={[{ fontStyle: companyPhone ? "normal" : "italic" }]}
+                style={[{ color: "#000000", fontStyle: companyPhone ? "normal" : "italic" }]}
               />
               {companyPhoneError ? (
                 <Text className="text-red-500 text-xs pl-4 pt-1">
@@ -2323,7 +2323,7 @@ const validateBRFile = (
                 }}
                 onBlur={() => handleFieldTouch("houseNo")}
                 autoCapitalize="words"
-                style={[{ fontStyle: houseNo ? "normal" : "italic" }]}
+                style={[{ color: "#000000", fontStyle: houseNo ? "normal" : "italic" }]}
               />
               {houseNoError ? (
                 <Text className="text-red-500 text-xs pl-4 pt-1">
@@ -2352,7 +2352,7 @@ const validateBRFile = (
                 }}
                 onBlur={() => handleFieldTouch("streetName")}
                 autoCapitalize="words"
-                style={[{ fontStyle: streetName ? "normal" : "italic" }]}
+                style={[{ color: "#000000", fontStyle: streetName ? "normal" : "italic" }]}
               />
               {streetNameError ? (
                 <Text className="text-red-500 text-xs pl-4 pt-1">
@@ -2388,7 +2388,7 @@ const validateBRFile = (
                 }}
                 onBlur={() => handleFieldTouch("buildingNo")}
                 autoCapitalize="words"
-                style={[{ fontStyle: buildingNo ? "normal" : "italic" }]}
+                style={[{ color: "#000000", fontStyle: buildingNo ? "normal" : "italic" }]}
               />
               {buildingNoError ? (
                 <Text className="text-red-500 text-xs pl-4 pt-1">
@@ -2417,7 +2417,7 @@ const validateBRFile = (
                 }}
                 onBlur={() => handleFieldTouch("buildingName")}
                 autoCapitalize="words"
-                style={[{ fontStyle: buildingName ? "normal" : "italic" }]}
+                style={[{ color: "#000000", fontStyle: buildingName ? "normal" : "italic" }]}
               />
               {buildingNameError ? (
                 <Text className="text-red-500 text-xs pl-4 pt-1">
@@ -2446,7 +2446,7 @@ const validateBRFile = (
                 }}
                 onBlur={() => handleFieldTouch("unitNo")}
                 autoCapitalize="words"
-                style={[{ fontStyle: unitNo ? "normal" : "italic" }]}
+                style={[{ color: "#000000", fontStyle: unitNo ? "normal" : "italic" }]}
               />
               {unitNoError ? (
                 <Text className="text-red-500 text-xs pl-4 pt-1">
@@ -2475,7 +2475,7 @@ const validateBRFile = (
                 }}
                 onBlur={() => handleFieldTouch("floorNo")}
                 autoCapitalize="words"
-                style={[{ fontStyle: floorNo ? "normal" : "italic" }]}
+                style={[{ color: "#000000", fontStyle: floorNo ? "normal" : "italic" }]}
               />
               {floorNoError ? (
                 <Text className="text-red-500 text-xs pl-4 pt-1">
@@ -2499,7 +2499,7 @@ const validateBRFile = (
                 }}
                 onBlur={() => handleFieldTouch("houseNo")}
                 autoCapitalize="words"
-                style={[{ fontStyle: houseNo ? "normal" : "italic" }]}
+                style={[{ color: "#000000", fontStyle: houseNo ? "normal" : "italic" }]}
               />
               {houseNoError ? (
                 <Text className="text-red-500 text-xs pl-4 pt-1">
@@ -2532,7 +2532,7 @@ const validateBRFile = (
                 }}
                 onBlur={() => handleFieldTouch("streetName")}
                 autoCapitalize="words"
-                style={[{ fontStyle: streetName ? "normal" : "italic" }]}
+                style={[{ color: "#000000", fontStyle: streetName ? "normal" : "italic" }]}
               />
               {streetNameError ? (
                 <Text className="text-red-500 text-xs pl-4 pt-1">
