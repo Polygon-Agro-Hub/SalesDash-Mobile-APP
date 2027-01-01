@@ -206,6 +206,24 @@ const DAYS_OF_WEEK = [
 const DAYS_ROW_1 = DAYS_OF_WEEK.slice(0, 4);
 const DAYS_ROW_2 = DAYS_OF_WEEK.slice(4, 7);
 
+function getDefaultRecurringDays(
+  epsdDate: Date,
+  type: "One Time" | "Once a Week" | "Twice a Week",
+): string[] {
+  const firstDayIndex = epsdDate.getDay();
+  const firstDay =
+    DAYS_OF_WEEK.find((d) => d.dayIndex === firstDayIndex)?.id || "Mo";
+
+  if (type === "Twice a Week") {
+    const secondDayIndex = (firstDayIndex + 3) % 7;
+    const secondDay =
+      DAYS_OF_WEEK.find((d) => d.dayIndex === secondDayIndex)?.id || "Th";
+    return [firstDay, secondDay];
+  }
+
+  return [firstDay];
+}
+
 const ALL_MONTHS = [
   "January",
   "February",
@@ -403,13 +421,14 @@ const ScheduleScreen: React.FC<ScheduleScreenProps> = ({
   const [isDateSelected, setIsDateSelected] = useState(!!previousSelectedDate);
   const [showDateModal, setShowDateModal] = useState(false);
 
-  // Initial days: accept recurringDays OR selectedDays
+  // Initial days: accept recurringDays OR selectedDays; otherwise default from EPSD weekday
   const [selectedDays, setSelectedDays] = useState<string[]>(() => {
     const fromRecurring = route.params?.recurringDays;
     const fromSelected = (route.params as any)?.selectedDays;
     if (fromRecurring && fromRecurring.length > 0) return fromRecurring;
     if (fromSelected && fromSelected.length > 0) return fromSelected;
-    return ["Tu"];
+    const epsdDate = getMinDeliveryDate(isWholesale, undefined, isAlacarteOnly);
+    return getDefaultRecurringDays(epsdDate, scheduleType);
   });
 
   // Initial weeks: accept validityWeeks OR validityPeriod
@@ -1851,14 +1870,23 @@ const ScheduleScreen: React.FC<ScheduleScreenProps> = ({
                     | "One Time"
                     | "Once a Week"
                     | "Twice a Week";
-                  setScheduleType(newType);
-                  if (newType === "Once a Week" && selectedDays.length !== 1) {
-                    setSelectedDays(["Tu"]);
-                  } else if (
-                    newType === "Twice a Week" &&
-                    selectedDays.length !== 2
-                  ) {
-                    setSelectedDays(["Tu", "Sa"]);
+                  if (newType !== scheduleType) {
+                    setScheduleType(newType);
+                    if (
+                      newType === "Once a Week" ||
+                      newType === "Twice a Week"
+                    ) {
+                      const epsdRefDate =
+                        seasonalInfo?.effectiveStartDate ||
+                        getMinDeliveryDate(
+                          isWholesale,
+                          undefined,
+                          isAlacarteOnly,
+                        );
+                      setSelectedDays(
+                        getDefaultRecurringDays(epsdRefDate, newType),
+                      );
+                    }
                   }
                 }
                 setTypeModalVisible(false);
