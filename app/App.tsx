@@ -243,10 +243,21 @@ function AppContent() {
 
   useEffect(() => {
     let isRefreshing = false;
+    let isForcingLogout = false;
     let failedQueue: Array<{
       resolve: (token: string) => void;
       reject: (error: any) => void;
     }> = [];
+
+    const setRequestAuthHeader = (reqConfig: any, token: string) => {
+      const headers = reqConfig.headers as any;
+      if (typeof headers?.set === "function") {
+        headers.set("Authorization", `Bearer ${token}`);
+      } else {
+        reqConfig.headers = headers || {};
+        reqConfig.headers["Authorization"] = `Bearer ${token}`;
+      }
+    };
 
     const processQueue = (err: any, token: string | null = null) => {
       failedQueue.forEach((prom) => {
@@ -260,6 +271,8 @@ function AppContent() {
     };
 
     const handleForceLogout = async (title: string, message: string) => {
+      if (isForcingLogout) return;
+      isForcingLogout = true;
       try {
         await AsyncStorage.multiRemove([
           "authToken",
@@ -269,18 +282,72 @@ function AppContent() {
           "userToken",
         ]);
 
-        Alert.alert(title, message);
-
-        if (navigationRef.isReady()) {
-          navigationRef.reset({
-            index: 0,
-            routes: [{ name: "LoginScreen" }],
-          });
-        }
+        Alert.alert(
+          title,
+          message,
+          [
+            {
+              text: "OK",
+              onPress: () => {
+                isForcingLogout = false;
+                if (navigationRef.isReady()) {
+                  navigationRef.reset({
+                    index: 0,
+                    routes: [{ name: "LoginScreen" }],
+                  });
+                }
+              },
+            },
+          ],
+          { cancelable: false },
+        );
       } catch (e) {
+        isForcingLogout = false;
         console.error("Failed to handle force logout:", e);
       }
     };
+
+    const requestInterceptor = axios.interceptors.request.use(
+      async (config) => {
+        const requestUrl = config?.url || "";
+        const apiBase = environment.API_BASE_URL || "";
+        const isBackendRequest =
+          (apiBase && requestUrl.startsWith(apiBase)) ||
+          requestUrl.startsWith("/");
+
+        if (!isBackendRequest) {
+          return config;
+        }
+
+        if (
+          requestUrl.includes("/api/auth/login") ||
+          requestUrl.includes("/api/auth/refresh-token")
+        ) {
+          return config;
+        }
+
+        const headers = config.headers as any;
+        const existingAuth =
+          (typeof headers?.get === "function"
+            ? headers.get("Authorization") || headers.get("authorization")
+            : undefined) ||
+          headers?.Authorization ||
+          headers?.authorization;
+
+        if (!existingAuth) {
+          const storedToken = await AsyncStorage.getItem("authToken");
+          if (storedToken) {
+            const cleanToken = storedToken.replace(/^["']|["']$/g, "").trim();
+            if (cleanToken) {
+              setRequestAuthHeader(config, cleanToken);
+            }
+          }
+        }
+
+        return config;
+      },
+      (error) => Promise.reject(error),
+    );
 
     const interceptor = axios.interceptors.response.use(
       (response) => response,
@@ -362,11 +429,16 @@ function AppContent() {
                 failedQueue.push({ resolve, reject });
               })
                 .then((newToken) => {
-                  originalRequest.headers = originalRequest.headers || {};
-                  originalRequest.headers["Authorization"] = `Bearer ${newToken}`;
+                  originalRequest._retry = true;
+                  setRequestAuthHeader(originalRequest, newToken);
                   return axios(originalRequest);
                 })
-                .catch((queueErr) => Promise.reject(queueErr));
+                .catch((queueErr) => {
+                  if (isForcingLogout) {
+                    return new Promise(() => {});
+                  }
+                  return Promise.reject(queueErr);
+                });
             }
 
             // Start silent token refresh
@@ -377,8 +449,8 @@ function AppContent() {
 
             if (!storedRefreshToken) {
               isRefreshing = false;
-              processQueue(new Error("No refresh token available"), null);
               await handleForceLogout("Token Expired", "Your token has expired. Please log in again.");
+              processQueue(new Error("No refresh token available"), null);
               return new Promise(() => {});
             }
 
@@ -399,8 +471,7 @@ function AppContent() {
                 }
 
                 // Update authorization header on original request
-                originalRequest.headers = originalRequest.headers || {};
-                originalRequest.headers["Authorization"] = `Bearer ${newAccessToken}`;
+                setRequestAuthHeader(originalRequest, newAccessToken);
 
                 // Resolve all waiting requests in the queue
                 processQueue(null, newAccessToken);
@@ -411,8 +482,8 @@ function AppContent() {
                 throw new Error("Invalid refresh response format");
               }
             } catch (refreshErr) {
-              processQueue(refreshErr, null);
               await handleForceLogout("Token Expired", "Your token has expired. Please log in again.");
+              processQueue(refreshErr, null);
               return new Promise(() => {});
             } finally {
               isRefreshing = false;
@@ -424,6 +495,7 @@ function AppContent() {
     );
 
     return () => {
+      axios.interceptors.request.eject(requestInterceptor);
       axios.interceptors.response.eject(interceptor);
     };
   }, []);

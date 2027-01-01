@@ -1186,6 +1186,25 @@ useEffect(() => {
 	const isAddQuantityAtMin =
 		!selectedAddProductData || quantity <= minAddQuantity + 1e-6;
 
+	const editMinStartValue = editingItem?.startValue
+		? Number(editingItem.startValue)
+		: 1;
+	const minEditQuantity =
+		editSelectedUnit === "Kg" ? editMinStartValue : editMinStartValue * 1000;
+	const isEditQuantityAtMin =
+		!editingItem || newItemQuantity <= minEditQuantity + 1e-6;
+
+	const getStepperCircleStyle = (disabled = false) => ({
+		width: 34,
+		height: 34,
+		borderRadius: 9999,
+		borderWidth: 1,
+		borderColor: disabled ? "#9CAEC4" : "#4B4B4B",
+		backgroundColor: disabled ? "#A8B3C5" : "#5D5D5D",
+		alignItems: "center" as const,
+		justifyContent: "center" as const,
+	});
+
 	const discount = Number(calculateDiscountForQuantity());
 
 	const calculateGrandTotal = () => {
@@ -1777,6 +1796,7 @@ useEffect(() => {
 						packageId={packageValue || selectedPackage?.id}
 						selectedAddonIds={selectedAddons.map((a) => a.id)}
 						onChangeAddons={setSelectedAddons}
+						buyerType={(route.params as any)?.buyerType || "Retail"}
 					/>
 				)}
 			</ScrollView>
@@ -1921,16 +1941,7 @@ useEffect(() => {
 										onPress={decrementQuantity}
 										disabled={isAddQuantityAtMin}
 										activeOpacity={0.7}
-										style={{
-											width: 34,
-											height: 34,
-											borderRadius: 9999,
-											borderWidth: 1,
-											borderColor: isAddQuantityAtMin ? "#9CAEC4" : "#4B4B4B",
-											backgroundColor: isAddQuantityAtMin ? "#A8B3C5" : "#5D5D5D",
-											alignItems: "center",
-											justifyContent: "center",
-										}}
+										style={getStepperCircleStyle(isAddQuantityAtMin)}
 									>
 										<Feather name="minus" size={18} color="#FFFFFF" />
 									</TouchableOpacity>
@@ -1943,16 +1954,7 @@ useEffect(() => {
 										onPress={incrementQuantity}
 										disabled={!selectedAddProductData}
 										activeOpacity={0.7}
-										style={{
-											width: 34,
-											height: 34,
-											borderRadius: 9999,
-											borderWidth: 1,
-											borderColor: !selectedAddProductData ? "#9CAEC4" : "#4B4B4B",
-											backgroundColor: !selectedAddProductData ? "#A8B3C5" : "#5D5D5D",
-											alignItems: "center",
-											justifyContent: "center",
-										}}
+										style={getStepperCircleStyle(!selectedAddProductData)}
 									>
 										<Feather name="plus" size={18} color="#FFFFFF" />
 									</TouchableOpacity>
@@ -2198,37 +2200,40 @@ useEffect(() => {
 						<View>
 							<Text className="text-gray-700 mb-2">Quantity</Text>
 							<View className="flex-row items-center gap-2">
-								<View className="flex-row items-center bg-gray-100 rounded-full flex-1">
+								<View className="flex-row items-center bg-[#F6F6F6] rounded-full flex-1 h-[50px] px-2">
 									<TouchableOpacity
-										className="w-10 h-10 flex items-center justify-center"
 										onPress={() => updateQuantity(1, false)}
+										disabled={isEditQuantityAtMin}
+										activeOpacity={0.7}
+										style={getStepperCircleStyle(isEditQuantityAtMin)}
 									>
-										<Text className="text-gray-700 text-xl font-bold">-</Text>
+										<Feather name="minus" size={18} color="#FFFFFF" />
 									</TouchableOpacity>
 
-									<Text className="flex-1 text-center text-gray-700">
+									<Text className="flex-1 text-center text-gray-800 font-medium">
 										{newItemQuantity}
 									</Text>
 
 									<TouchableOpacity
-										className="w-10 h-10 flex items-center justify-center"
 										onPress={() => updateQuantity(1, true)}
+										activeOpacity={0.7}
+										style={getStepperCircleStyle(false)}
 									>
-										<Text className="text-gray-700 text-xl font-bold">+</Text>
+										<Feather name="plus" size={18} color="#FFFFFF" />
 									</TouchableOpacity>
 								</View>
 
 								{/* Unit button */}
 								<TouchableOpacity
 									onPress={() => setEditUnitModalVisible(true)}
-									className="bg-[#F6F6F6] border border-[#F6F6F6] rounded-3xl px-4 py-3 flex-row items-center justify-between"
-									style={{ width: 100 }}
+									className="bg-[#F6F6F6] border border-[#F6F6F6] rounded-full px-3 h-[50px] flex-row items-center justify-center"
+									style={{ width: 100, gap: 6 }}
 								>
-									<Text className="text-black">{editSelectedUnit}</Text>
+									<Text className="text-black text-center">{editSelectedUnit}</Text>
 
-									<MaterialIcons
-										name="arrow-drop-down"
-										size={22}
+									<Feather
+										name="chevron-down"
+										size={16}
 										color="#666"
 									/>
 								</TouchableOpacity>
