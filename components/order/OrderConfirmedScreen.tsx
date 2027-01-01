@@ -193,9 +193,15 @@ const OrderConfirmedScreen: React.FC<OrderConfirmedScreenProps> = ({
 
     const fetchOrderDetails = async () => {
       try {
+        const storedToken = await AsyncStorage.getItem("authToken");
         const response = await axios.get(
           `${environment.API_BASE_URL}api/orders/get-order/${effectiveOrderId}`,
-          { timeout: 30000 },
+          {
+            timeout: 30000,
+            ...(storedToken
+              ? { headers: { Authorization: `Bearer ${storedToken}` } }
+              : {}),
+          },
         );
 
         if (!isMounted) return;
@@ -554,18 +560,14 @@ const OrderConfirmedScreen: React.FC<OrderConfirmedScreenProps> = ({
         })
         .join("");
 
-      const addOnGrandTotalRowsHtml = addOnPackages
-        .map((addon) => {
-          const addonFee = parseFloat(String(addon?.packageFee || "0")) || 0;
-          const addonQty = parseInt(String(addon?.qty ?? 1), 10) || 1;
-          const addonTotal = addonFee * addonQty;
-          return `
-        <div style="display: flex; justify-content: space-between; margin-right: 20px;" class="ptext">
-          <p>${addon?.displayName || "Add-on"}</p>
-          <p>Rs. ${addonTotal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</p>
-        </div>`;
-        })
-        .join("");
+      const addOnPackagesTotal = addOnPackages.reduce((sum, addon) => {
+        const addonFee = parseFloat(String(addon?.packageFee || "0")) || 0;
+        const addonQty = parseInt(String(addon?.qty ?? 1), 10) || 1;
+        return sum + addonFee * addonQty;
+      }, 0);
+      const mainPackageQty =
+        parseInt(String(order?.packageInfo?.qty ?? 1), 10) || 1;
+      const totalPackagesPrice = packageFee * mainPackageQty + addOnPackagesTotal;
 
       let packageDetailsRows = "";
       if (
@@ -904,15 +906,14 @@ ${order?.customerInfo?.phoneNumber2
         <div style="margin-bottom: 20px; border-bottom: 1px solid #ccc;padding-bottom: 10px;" >
           <div class="bold">Grand Total for all items</div>
         </div>
-        ${order?.isPackage === 1
+        ${order?.isPackage === 1 || totalPackagesPrice > 0
           ? `
-        <div style="display: flex; justify-content: space-between; margin-right: 20px; " class="ptext" >
-          <p>${order?.packageInfo?.displayName || "Package"}</p>
-          <p>Rs. ${(packageFee).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</p>
+        <div style="display: flex; justify-content: space-between; margin-right: 20px;" class="ptext">
+          <p>Total Price for Packages</p>
+          <p>Rs. ${totalPackagesPrice.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</p>
         </div>`
           : ""
         }
-        ${addOnGrandTotalRowsHtml}
         ${uniqueAdditionalItems && uniqueAdditionalItems.length > 0
           ? `
         <div style=" display: flex; justify-content: space-between; margin-right: 20px;" class="ptext" > 
